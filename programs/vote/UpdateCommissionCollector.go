@@ -12,7 +12,7 @@ import (
 )
 
 // UpdateCommissionCollector updates the collector account for a commission bucket.
-// Data: CommissionKind (u8)
+// Data: CommissionKind (u32)
 type UpdateCommissionCollector struct {
 	Kind *CommissionKind
 
@@ -69,11 +69,10 @@ func (inst *UpdateCommissionCollector) Validate() error {
 }
 
 func (inst *UpdateCommissionCollector) UnmarshalWithDecoder(dec *bin.Decoder) error {
-	v, err := dec.ReadUint8()
+	k, err := readCommissionKind(dec)
 	if err != nil {
 		return err
 	}
-	k := CommissionKind(v)
 	inst.Kind = &k
 	return nil
 }
@@ -82,7 +81,7 @@ func (inst UpdateCommissionCollector) MarshalWithEncoder(enc *bin.Encoder) error
 	if inst.Kind == nil {
 		return errors.New("UpdateCommissionCollector.Kind is nil")
 	}
-	return enc.WriteUint8(uint8(*inst.Kind))
+	return enc.WriteUint32(uint32(*inst.Kind), binary.LittleEndian)
 }
 
 func (inst *UpdateCommissionCollector) EncodeToTree(parent treeout.Branches) {
@@ -163,11 +162,10 @@ func (inst *UpdateCommissionBps) UnmarshalWithDecoder(dec *bin.Decoder) error {
 		return err
 	}
 	inst.CommissionBps = &bps
-	v, err := dec.ReadUint8()
+	k, err := readCommissionKind(dec)
 	if err != nil {
 		return err
 	}
-	k := CommissionKind(v)
 	inst.Kind = &k
 	return nil
 }
@@ -182,7 +180,7 @@ func (inst UpdateCommissionBps) MarshalWithEncoder(enc *bin.Encoder) error {
 	if err := enc.WriteUint16(*inst.CommissionBps, binary.LittleEndian); err != nil {
 		return err
 	}
-	return enc.WriteUint8(uint8(*inst.Kind))
+	return enc.WriteUint32(uint32(*inst.Kind), binary.LittleEndian)
 }
 
 func (inst *UpdateCommissionBps) EncodeToTree(parent treeout.Branches) {
