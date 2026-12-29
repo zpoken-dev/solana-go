@@ -176,12 +176,24 @@ func (va VoteAuthorize) MarshalWithEncoder(enc *bin.Encoder) error {
 }
 
 // CommissionKind identifies which commission bucket an operation targets.
+// In instruction data it is a 4-byte little-endian enum tag.
 type CommissionKind uint8
 
 const (
 	CommissionKindInflationRewards CommissionKind = 0
 	CommissionKindBlockRevenue     CommissionKind = 1
 )
+
+func readCommissionKind(dec *bin.Decoder) (CommissionKind, error) {
+	raw, err := dec.ReadUint32(binary.LittleEndian)
+	if err != nil {
+		return 0, err
+	}
+	if raw > uint32(CommissionKindBlockRevenue) {
+		return 0, fmt.Errorf("invalid commission kind: %d", raw)
+	}
+	return CommissionKind(raw), nil
+}
 
 // VoteInit is the data for the InitializeAccount instruction.
 type VoteInit struct {
